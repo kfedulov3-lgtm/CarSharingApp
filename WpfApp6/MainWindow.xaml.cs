@@ -475,5 +475,6 @@ namespace CarSharingApp
     public class StatusManager
     {
         public string GetCarStatus() => "Available";
+        public string GetRentalStatus() => "Active";
     }
 }

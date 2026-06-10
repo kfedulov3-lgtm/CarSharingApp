@@ -472,4 +472,8 @@ namespace CarSharingApp
             PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
         }
     }
+    public class StatusManager
+    {
+        public string GetCarStatus() => "Available";
+    }
 }

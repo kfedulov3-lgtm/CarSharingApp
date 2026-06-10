@@ -1,0 +1,235 @@
+﻿<Window x:Class="CarSharingApp.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:CarSharingApp"
+        mc:Ignorable="d"
+        Title="CarSharing System - Каршеринг" Height="700" Width="500"
+        WindowStartupLocation="CenterScreen">
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Верхняя панель -->
+        <Border Grid.Row="0" Background="#2C3E50" Padding="20,15">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="CarSharing System" FontSize="22" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="Поминутная аренда авто" FontSize="11" Foreground="#BDC3C7"/>
+                </StackPanel>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button x:Name="ProfileButton" Content="Профиль" Background="Transparent" 
+                            Foreground="White" Margin="5,0" Click="ProfileButton_Click"
+                            BorderThickness="0" Cursor="Hand"/>
+                    <Button x:Name="HistoryButton" Content="История" Background="Transparent" 
+                            Foreground="White" Click="HistoryButton_Click"
+                            BorderThickness="0" Cursor="Hand"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- Основной контент -->
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="20">
+
+                <!-- Статус пользователя -->
+                <Border Background="#E8F4FD" CornerRadius="10" Padding="15" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock x:Name="UserStatusText" Text="Статус: Не верифицирован" 
+                                   FontWeight="SemiBold" Foreground="#2C3E50" FontSize="14"/>
+                        <TextBlock x:Name="UserNameText" Text="Гость" Margin="0,5,0,0" FontSize="12"/>
+                        <Button x:Name="VerifyButton" Content="Пройти верификацию (тестовый режим)" 
+                                Background="#27AE60" Foreground="White" Margin="0,10,0,0" 
+                                Click="VerifyButton_Click" HorizontalAlignment="Left"
+                                Padding="15,8" BorderThickness="0" Cursor="Hand"/>
+                        <TextBlock Text="Верификация не требует реальных документов" 
+                                   FontSize="10" Foreground="Gray" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Заголовок списка автомобилей -->
+                <TextBlock Text="Доступные автомобили" FontSize="18" FontWeight="Bold" Margin="0,0,0,10"/>
+
+                <!-- Список автомобилей -->
+                <Border Background="#F5F5F5" CornerRadius="10" Padding="5" MinHeight="300" Margin="0,0,0,15">
+                    <ListView x:Name="CarsListView" Background="Transparent" SelectionMode="Single"
+                              SelectionChanged="CarsListView_SelectionChanged">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Border Background="White" CornerRadius="8" Margin="5" Padding="12"
+                                        BorderBrush="#E0E0E0" BorderThickness="1">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Иконка автомобиля -->
+                                        <Border Background="#3498DB" CornerRadius="5" Width="45" Height="45" 
+                                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                                            <TextBlock Text="CAR" Foreground="White" FontWeight="Bold" 
+                                                           VerticalAlignment="Center" HorizontalAlignment="Center" FontSize="12"/>
+                                        </Border>
+
+                                        <!-- Информация об авто -->
+                                        <StackPanel Grid.Column="1" Margin="12,0">
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" FontSize="15"/>
+                                            <TextBlock Text="{Binding Details}" FontSize="11" Foreground="Gray"/>
+                                            <TextBlock Text="{Binding Location}" FontSize="10" Foreground="#7F8C8D"/>
+                                            <TextBlock Text="Топливо: {Binding FuelLevel}%" FontSize="10" Foreground="#27AE60"/>
+                                        </StackPanel>
+
+                                        <!-- Цена -->
+                                        <StackPanel Grid.Column="2" HorizontalAlignment="Right">
+                                            <TextBlock Text="{Binding PricePerMinute}" FontWeight="Bold" 
+                                                           Foreground="#E67E22" FontSize="16"/>
+                                            <TextBlock Text="руб/мин" FontSize="10" Foreground="Gray"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Border>
+
+                <!-- Выбранный автомобиль -->
+                <Border Background="#2C3E50" CornerRadius="10" Padding="15" Margin="0,0,0,15">
+                    <StackPanel>
+                        <TextBlock Text="Выбранный автомобиль" Foreground="White" FontWeight="Bold" FontSize="14"/>
+                        <TextBlock x:Name="SelectedCarText" Text="Не выбран" Foreground="#BDC3C7" Margin="0,5,0,10" FontSize="12"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="BookButton" Content="Забронировать (15 мин бесплатно)" 
+                                    Background="#3498DB" Foreground="White" Click="BookButton_Click"
+                                    IsEnabled="False" Padding="10,8" BorderThickness="0" Cursor="Hand"
+                                    FontSize="12" FontWeight="Bold" Margin="0,0,5,0"/>
+                            <Button x:Name="OpenCarButton" Content="Открыть автомобиль" Grid.Column="1"
+                                    Background="#27AE60" Foreground="White" Click="OpenCarButton_Click"
+                                    IsEnabled="False" Padding="10,8" BorderThickness="0" Cursor="Hand"
+                                    FontSize="12" FontWeight="Bold" Margin="5,0,0,0"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Панель бронирования -->
+                <Border x:Name="RentalPanel" Background="#E8F4FD" CornerRadius="10" Padding="15" 
+                        Margin="0,0,0,15" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="Активная бронь" FontWeight="Bold" FontSize="15" Margin="0,0,0,10"
+                                   Foreground="#2C3E50"/>
+                        <TextBlock x:Name="RentalCarText" FontWeight="SemiBold" FontSize="13"/>
+                        <TextBlock x:Name="RentalStatusText" Text="Автомобиль забронирован" Margin="0,5,0,5" FontSize="11"/>
+                        <TextBlock x:Name="RentalTimerText" Text="Осталось: 15:00" FontWeight="Bold" 
+                                   Foreground="#E67E22" Margin="0,0,0,10" FontSize="16"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="StartTripButton" Content="Начать поездку" Grid.Column="0"
+                                    Background="#27AE60" Foreground="White" Click="StartTripButton_Click"
+                                    Padding="12,8" BorderThickness="0" Cursor="Hand" IsEnabled="False"
+                                    FontSize="12" FontWeight="Bold" Margin="0,0,5,0"/>
+                            <Button x:Name="CancelRentalButton" Content="Отменить бронь" Grid.Column="1"
+                                    Background="#95A5A6" Foreground="White" Click="CancelRentalButton_Click"
+                                    Padding="12,8" BorderThickness="0" Cursor="Hand"
+                                    FontSize="12" FontWeight="Bold" Margin="5,0,0,0"/>
+                        </Grid>
+                    </StackPanel>
+                </Border>
+
+                <!-- Панель активной поездки -->
+                <Border x:Name="ActiveTripPanel" Background="#2ECC71" CornerRadius="10" Padding="15" 
+                        Margin="0,0,0,15" Visibility="Collapsed">
+                    <StackPanel>
+                        <TextBlock Text="Активная поездка" FontWeight="Bold" FontSize="15" 
+                                   Foreground="White" Margin="0,0,0,10"/>
+                        <TextBlock x:Name="ActiveCarText" Foreground="White" FontSize="13"/>
+                        <TextBlock x:Name="TripTimeText" Foreground="White" Margin="0,5,0,0" FontSize="12"/>
+                        <TextBlock x:Name="TripCostText" FontWeight="Bold" FontSize="22" Foreground="White" Margin="0,5,0,5"/>
+
+                        <Button x:Name="EndTripButton" Content="Завершить поездку" 
+                                Background="#E74C3C" Foreground="White" Click="EndTripButton_Click"
+                                Margin="0,10,0,0" Padding="15,10" BorderThickness="0" Cursor="Hand"
+                                FontSize="13" FontWeight="Bold"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Тарифы -->
+                <Border Background="#F9E79F" CornerRadius="10" Padding="15" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="Тарифы (тестовый режим)" FontWeight="Bold" Margin="0,0,0,10" FontSize="14"/>
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0" HorizontalAlignment="Center">
+                                <TextBlock Text="Поминутный" FontWeight="SemiBold" FontSize="12"/>
+                                <TextBlock Text="7 руб/мин" Foreground="#E67E22" FontSize="13" FontWeight="Bold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" HorizontalAlignment="Center">
+                                <TextBlock Text="Часовой" FontWeight="SemiBold" FontSize="12"/>
+                                <TextBlock Text="350 руб/час" Foreground="#E67E22" FontSize="13" FontWeight="Bold"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2" HorizontalAlignment="Center">
+                                <TextBlock Text="Суточный" FontWeight="SemiBold" FontSize="12"/>
+                                <TextBlock Text="2500 руб/сутки" Foreground="#E67E22" FontSize="13" FontWeight="Bold"/>
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Text="Оплата в тестовом режиме не требуется" 
+                                   FontSize="10" Foreground="Gray" Margin="0,8,0,0" TextAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Информация о тестовом режиме -->
+                <Border Background="#D5F5E3" CornerRadius="10" Padding="12" Margin="0,0,0,10">
+                    <StackPanel>
+                        <TextBlock Text="Тестовый режим" FontWeight="Bold" Foreground="#27AE60" FontSize="13"/>
+                        <TextBlock Text="Все действия симулируются. Оплата и верификация не требуются." 
+                                   FontSize="11" Foreground="#2C3E50" TextWrapping="Wrap" Margin="0,5,0,0"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+
+        <!-- Нижняя панель навигации -->
+        <Border Grid.Row="2" Background="#2C3E50" Padding="10,8">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Button x:Name="SearchTabButton" Content="Поиск" Grid.Column="0" Background="Transparent" 
+                        Foreground="White" Click="SearchTab_Click" BorderThickness="0" Cursor="Hand"
+                        FontSize="13"/>
+                <Button x:Name="RentalsTabButton" Content="Аренда" Grid.Column="1" Background="Transparent" 
+                        Foreground="White" Click="RentalTab_Click" BorderThickness="0" Cursor="Hand"
+                        FontSize="13"/>
+                <Button x:Name="ProfileTabButton" Content="Профиль" Grid.Column="2" Background="Transparent" 
+                        Foreground="White" Click="ProfileTab_Click" BorderThickness="0" Cursor="Hand"
+                        FontSize="13"/>
+                <Button x:Name="HelpTabButton" Content="Помощь" Grid.Column="3" Background="Transparent" 
+                        Foreground="White" Click="HelpTab_Click" BorderThickness="0" Cursor="Hand"
+                        FontSize="13"/>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>
